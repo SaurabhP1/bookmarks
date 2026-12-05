@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bookmarks</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Milky Way & Deep Space Color System — Rich Dark Purple, Warm Gold & Subtle Indigo-Blue */
+:root {
+  --bg: #05010e;
+  --panel: rgba(22, 8, 48, 0.64);
+  --panel2: rgba(43, 16, 88, 0.72);
+  --line: rgba(192, 132, 252, 0.22);
+  --text: #f5effe;
+  --mute: #b09bd4;
+  --a: #c084fc; /* Luminous violet-amethyst starlight */
+  --b: #7c3aed; /* Deep royal purple nebula */
+  --c: #fbbf24; /* Warm galactic core golden-yellow */
+  --d: #60a5fa; /* Subtle indigo-blue secondary accent */
+  --blob: .34;
+  --onpri: #fff;
+  --sky:
+    radial-gradient(ellipse at 72% 24%, rgba(251, 191, 36, 0.14), transparent 45%),
+    radial-gradient(ellipse at 24% 72%, rgba(124, 58, 237, 0.28), transparent 56%),
+    radial-gradient(ellipse at 52% 46%, rgba(88, 28, 135, 0.34), transparent 72%),
+    radial-gradient(ellipse at 85% 80%, rgba(59, 130, 246, 0.08), transparent 50%),
+    linear-gradient(135deg, #05010e 0%, #100426 48%, #070214 100%);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; }
+body {
+  min-height: 100%;
+  font: 15px/1.5 "DM Sans", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  transition: background .4s;
+}
+h1, h2, .brand { font-family: "Bricolage Grotesque", sans-serif; }
+
+/* Deep Space Backdrop & Subtle Diagonal Nebula Clouds */
+.bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: var(--sky);
+  transition: background .6s;
+}
+.bg i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(115px);
+  opacity: var(--blob);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+.bg i:nth-child(1) {
+  width: 54vmax;
+  height: 28vmax;
+  background: radial-gradient(circle, var(--b), transparent 72%);
+  left: -8vmax;
+  bottom: 4vh;
+  transform: rotate(-32deg);
+}
+.bg i:nth-child(2) {
+  width: 48vmax;
+  height: 26vmax;
+  background: radial-gradient(circle, #a855f7, rgba(59, 130, 246, 0.28) 55%, transparent 74%);
+  left: 24vw;
+  top: 26vh;
+  transform: rotate(-32deg);
+  animation-duration: 34s;
+}
+.bg i:nth-child(3) {
+  width: 42vmax;
+  height: 24vmax;
+  background: radial-gradient(circle, var(--c), transparent 70%);
+  right: -6vmax;
+  top: 4vh;
+  transform: rotate(-32deg);
+  animation-duration: 38s;
+}
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes drift {
+  to { transform: translate(4vw, -3vh) scale(1.1) rotate(-26deg); }
+}
+
+/* Main Layout & Header */
+.app { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 22px; }
+.brand {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  text-shadow: 0 2px 18px rgba(192, 132, 252, 0.32);
+}
+.brand b {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.34), rgba(124, 58, 237, 0.45) 70%, rgba(251, 191, 36, 0.22));
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  font-size: 19px;
+  box-shadow: 0 8px 24px -6px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Search Input */
+.search { position: relative; flex: 1 1 320px; max-width: 520px; order: 3; flex-basis: 100%; }
+@media(min-width:900px) { .search { order: 0; flex-basis: 360px; } }
+.search input {
+  width: 100%;
+  padding: 13px 54px 13px 44px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: .25s;
+}
+.search input::placeholder { color: var(--mute); }
+.search input:focus {
+  outline: none;
+  border-color: var(--a);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 22%, transparent), 0 8px 28px -8px rgba(124, 58, 237, 0.5);
+  background: var(--panel2);
+}
+.search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; width: 19px; color: var(--mute); }
+.search kbd {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  font: 12px "DM Sans";
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--mute);
+  background: rgba(5, 1, 14, 0.5);
+}
+
+/* Action Buttons */
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; color: var(--text); cursor: pointer; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+  font-weight: 500;
+}
+.btn:hover {
+  background: var(--panel2);
+  transform: translateY(-2px);
+  border-color: rgba(192, 132, 252, 0.52);
+  box-shadow: 0 10px 24px -10px rgba(124, 58, 237, 0.55);
+}
+.btn:active { transform: scale(.97); }
+.btn.pri {
+  background: linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #6d28d9 100%);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: var(--onpri);
+  font-weight: 700;
+  box-shadow: 0 10px 28px -8px rgba(124, 58, 237, 0.72), 0 0 18px -8px rgba(251, 191, 36, 0.35);
+}
+.btn.pri:hover {
+  box-shadow: 0 14px 32px -8px rgba(168, 85, 247, 0.85), 0 0 22px -6px rgba(251, 191, 36, 0.45);
+}
+.btn.danger:hover {
+  border-color: #fb7185;
+  background: rgba(251, 113, 133, 0.18);
+  color: #fecdd3;
+  box-shadow: 0 10px 24px -10px rgba(251, 113, 133, 0.45);
+}
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+
+/* Sidebar & Folder Navigation */
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+@media(max-width:800px) { .layout { grid-template-columns: 1fr; } }
+nav {
+  position: sticky;
+  top: 16px;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85);
+}
+@media(max-width:800px) {
+  nav { position: static; display: flex; gap: 6px; overflow-x: auto; max-height: none; padding: 8px; }
+}
+nav button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  color: var(--mute);
+  transition: .2s;
+  white-space: nowrap;
+}
+nav button:hover { background: var(--panel2); color: var(--text); }
+nav button.on {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.24), rgba(124, 58, 237, 0.3) 62%, rgba(251, 191, 36, 0.14));
+  border-color: rgba(192, 132, 252, 0.36);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+nav small { font-size: 12px; opacity: .75; }
+@media(max-width:800px) { nav button { width: auto; } }
+
+/* Main Content & Bookmark Cards */
+.head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+h2 { font-size: 30px; letter-spacing: -.02em; }
+.count { color: var(--mute); }
+.sec { margin-bottom: 30px; }
+.sec h3 {
+  font: 600 15px "Bricolage Grotesque";
+  color: var(--mute);
+  margin: 0 0 12px 2px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card {
+  position: relative;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 15px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, box-shadow .25s, background .25s;
+  animation: in .5s both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--x, 50%) var(--y, 0),
+    rgba(192, 132, 252, 0.26),
+    rgba(251, 191, 36, 0.1) 48%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity .3s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(192, 132, 252, 0.52);
+  background: var(--panel2);
+  box-shadow: 0 18px 40px -20px rgba(124, 58, 237, 0.72), 0 0 24px -12px rgba(251, 191, 36, 0.28);
+}
+.card:hover::before { opacity: 1; }
+@keyframes in {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+}
+
+.ico {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(16, 4, 38, 0.82);
+  border: 1px solid rgba(192, 132, 252, 0.2);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--a);
+  overflow: hidden;
+}
+.ico img { width: 26px; height: 26px; border-radius: 6px; }
+.txt { position: relative; min-width: 0; }
+.txt b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txt span { display: block; font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.acts { position: relative; display: flex; gap: 6px; margin-left: auto; flex: none; }
+.acts button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(16, 4, 38, 0.78);
+  font-size: 14px;
+  line-height: 1;
+  transition: .2s;
+}
+.acts button:hover { border-color: var(--a); background: rgba(59, 22, 118, 0.88); transform: translateY(-1px); }
+.acts button[data-del]:hover { border-color: #fb7185; background: rgba(251, 113, 133, .18); }
+
+/* Empty State */
+.empty {
+  text-align: center;
+  padding: 70px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 24px;
+  background: rgba(22, 8, 48, 0.45);
+  backdrop-filter: blur(12px);
+  color: var(--mute);
+}
+.empty h2 { color: var(--text); margin-bottom: 8px; }
+.empty .btns { justify-content: center; margin-top: 20px; }
+
+/* Modal Dialog */
+dialog {
+  margin: auto;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 24px;
+  padding: 26px;
+  width: min(440px, 92vw);
+  background: rgba(14, 5, 32, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  color: var(--text);
+  box-shadow: 0 40px 80px -20px #000, 0 0 45px -15px rgba(124, 58, 237, 0.48);
+}
+dialog[open] { animation: pop .3s cubic-bezier(.2, .9, .3, 1.2); }
+dialog::backdrop { background: rgba(5, 1, 14, 0.74); backdrop-filter: blur(8px); }
+@keyframes pop {
+  from { opacity: 0; transform: translateY(20px) scale(.94); }
+}
+dialog h2 { font-size: 22px; margin-bottom: 16px; }
+dialog p { color: var(--mute); line-height: 1.55; font-size: 14.5px; }
+label { display: block; font-size: 13px; color: var(--mute); margin: 12px 0 5px; }
+input, select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(24, 9, 52, 0.75);
+  color: var(--text);
+  font: inherit;
+}
+select option { color: #f5effe; background: #100426; }
+input:focus, select:focus { outline: none; border-color: var(--a); box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.2); }
+.row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+/* Toast Notification */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  translate: -50% 30px;
+  opacity: 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(28, 11, 60, 0.9);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: .35s;
+  pointer-events: none;
+  z-index: 9;
+}
+#toast.show { opacity: 1; translate: -50% 0; pointer-events: auto; }
+#toast button {
+  margin-left: 12px;
+  padding: 3px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--c);
+  background: rgba(251, 191, 36, 0.14);
+  font: inherit;
+  font-weight: 600;
+  color: var(--c);
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i><canvas id="sky" aria-hidden="true"></canvas></div>
+<div class="app">
+  <header>
+    <div class="brand"><b>🌌</b>Bookmarks</div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search titles, links and folders" autocomplete="off" aria-label="Search bookmarks">
+      <kbd>/</kbd>
+    </div>
+    <div class="btns">
+      <button class="btn pri" id="add">＋ Add bookmark</button>
+      <button class="btn" id="imp">⬇ Import</button>
+      <button class="btn" id="expH">⬆ Export HTML</button>
+      <button class="btn" id="expJ">⬆ JSON</button>
+      <button class="btn danger" id="delAll">🗑 Delete all</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="nav" aria-label="Folders"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dt">Add bookmark</h2>
+  <label for="f-title">Title</label><input id="f-title" placeholder="e.g. MDN Web Docs">
+  <label for="f-url">Link</label><input id="f-url" placeholder="https://developer.mozilla.org">
+  <label for="f-folder">Folder</label>
+  <select id="f-folder"></select>
+  <input id="f-new" placeholder="New folder name" style="display:none;margin-top:8px">
+  <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Save bookmark</button></div>
+</dialog>
+
+<dialog id="confirmDlg">
+  <h2>Delete all bookmarks?</h2>
+  <p id="confirmMsg">This will remove all saved bookmarks and folders.</p>
+  <div class="row">
+    <button class="btn" id="confirmCancel">Cancel</button>
+    <button class="btn" id="confirmOk" style="background:rgba(225,29,72,.85);border-color:#fb7185;color:#fff;font-weight:600">Delete all</button>
+  </div>
+</dialog>
+
+<input type="file" id="file" accept=".html,.htm,.json" hidden>
+<div id="toast" role="status"></div>
+
+<script>
+const KEY = 'bookmarks-hub-v1';
+let data = { folders: [] };          // [{id,name,items:[{id,title,url}]}]
+let active = 'all', editing = null;
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('Could not save in this browser'); } }
+function toast(m, undo) {
+  const t = $('#toast'); t.textContent = m;
+  if (undo) { const u = document.createElement('button'); u.textContent = 'Undo'; u.onclick = () => { undo(); t.classList.remove('show'); }; t.append(u); }
+  t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 2600);
+}
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const ICONS = [
+  [/\bai\b|gpt|llm|machine|\bml\b|chatbot/i,'🤖'], [/dev|code|coding|git|program|software|api|tech|engineer/i,'💻'],
+  [/cloud|host|server|deploy|domain|devops/i,'☁️'], [/design|\bui\b|\bux\b|figma|art|creative|inspir|font|color/i,'🎨'],
+  [/social|twitter|facebook|insta|reddit|linkedin|community|forum/i,'💬'], [/news|blog|article|magazine|medium|read/i,'📰'],
+  [/shop|buy|store|amazon|deal|commerce|fashion/i,'🛍️'], [/video|youtube|movie|film|\btv\b|stream|netflix|anime/i,'🎬'],
+  [/music|spotify|audio|podcast|song/i,'🎧'], [/game|gaming|steam/i,'🎮'],
+  [/learn|course|edu|study|tutorial|school|universit|research|book|exam/i,'🎓'], [/financ|bank|money|invest|stock|crypto|tax|budget/i,'💰'],
+  [/work|job|career|office|business|product|project|startup/i,'💼'], [/travel|trip|flight|hotel|map|holiday/i,'✈️'],
+  [/food|recipe|cook|restaurant/i,'🍳'], [/health|fitness|medical|gym|yoga|wellness/i,'🩺'],
+  [/mail|inbox|chat|message/i,'✉️'], [/tool|util|convert|generator|calculator/i,'🧰'],
+  [/doc|note|wiki|reference|pdf|writing|resume/i,'📝'], [/photo|image|picture|gallery|wallpaper/i,'🖼️'],
+  [/secur|privacy|vpn|password/i,'🔒'], [/sport|cricket|football|soccer|fitness/i,'⚽']];
+const SPACE = ['🌌','🪐','⭐','🛰️','☄️','🔭','🚀'];
+function folderIcon(name) {
+  const last = name.split(' / ').pop();
+  for (const t of [last, name]) for (const [re, e] of ICONS) if (re.test(t)) return e;
+  let h = 0; for (const c of last) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return SPACE[Math.abs(h) % SPACE.length];
+}
+function iconFail(img) {
+  const h = img.dataset.h, n = +(img.dataset.n || 0) + 1; img.dataset.n = n;
+  const src = [`https://icons.duckduckgo.com/ip3/${h}.ico`, `https://${h}/favicon.ico`][n - 1];
+  if (src) img.src = src; else { img.onerror = null; const g = document.createElement('span'); g.textContent = '🌐'; img.replaceWith(g); }
+}
+const total = () => data.folders.reduce((n, f) => n + f.items.length, 0);
+
+/* ---------- rendering ---------- */
+function render() {
+  const countAll = total();
+  const delBtn = $('#delAll');
+  if (delBtn) delBtn.hidden = countAll === 0;
+
+  const q = $('#q').value.trim().toLowerCase();
+  $('#nav').innerHTML = [`<button data-f="all" class="${active==='all'?'on':''}"><span>✨ All bookmarks</span> <small>${countAll}</small></button>`,
+    ...data.folders.map(f => `<button data-f="${f.id}" class="${active===f.id?'on':''}"><span>${folderIcon(f.name)} ${esc(f.name)}</span> <small>${f.items.length}</small></button>`)].join('');
+
+  let folders = data.folders.filter(f => active === 'all' || f.id === active);
+  let shown = 0, html = '';
+  for (const f of folders) {
+    const items = f.items.filter(b => !q || (b.title + ' ' + b.url + ' ' + f.name).toLowerCase().includes(q));
+    if (!items.length) continue;
+    html += `<section class="sec">${active==='all'?`<h3>${folderIcon(f.name)} ${esc(f.name)}</h3>`:''}<div class="grid">` +
+      items.map(b => `<a class="card" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="--i:${Math.min(shown++, 40)}">
+        <div class="ico"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host(b.url))}&sz=64" alt="" loading="lazy" data-h="${encodeURIComponent(host(b.url))}" onerror="iconFail(this)"></div>
+        <div class="txt"><b>${esc(b.title)}</b><span>${esc(host(b.url))}</span></div>
+        <div class="acts"><button data-edit="${b.id}" title="Edit" aria-label="Edit">✎</button><button data-del="${b.id}" title="Remove bookmark" aria-label="Remove bookmark">🗑</button></div>
+      </a>`).join('') + '</div></section>';
+  }
+  const cur = data.folders.find(f => f.id === active);
+  const title = q ? 'Search results' : active === 'all' ? 'Everything' : cur?.name;
+  $('#main').innerHTML = (countAll === 0)
+    ? `<div class="empty"><h2>Nothing saved yet</h2><p>Import the bookmarks file you exported from Chrome, or add your first link.</p><div class="btns"><button class="btn pri" onclick="$('#imp').click()">Import bookmarks</button><button class="btn" onclick="openDlg()">Add a bookmark</button></div></div>`
+    : `<div class="head"><h2>${esc(title)}</h2><span class="count">${shown} link${shown===1?'':'s'}</span></div>` +
+      (shown ? html : `<div class="empty"><h2>No matches</h2><p>Nothing found for “${esc(q)}”. Try a different word.</p></div>`);
+}
+
+/* ---------- spotlight hover ---------- */
+document.addEventListener('pointermove', e => {
+  const c = e.target.closest?.('.card'); if (!c) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px');
+});
+
+/* ---------- events ---------- */
+$('#nav').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { active = b.dataset.f; render(); } };
+$('#q').oninput = render;
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  if (e.key === 'Escape') { $('#q').blur(); }
+});
+$('#main').onclick = e => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (!ed && !dl) return;
+  e.preventDefault();
+  const id = (ed || dl).dataset.edit || (ed || dl).dataset.del;
+  if (ed) return openDlg(id);
+  let gone; for (const f of data.folders) { const i = f.items.findIndex(b => b.id === id); if (i > -1) { gone = { name: f.name, b: f.items.splice(i, 1)[0] }; break; } }
+  data.folders = data.folders.filter(f => f.items.length || f.id === active);
+  if (!data.folders.some(f => f.id === active)) active = 'all';
+  save(); render(); toast('Bookmark removed', gone && (() => { merge([{ name: gone.name, items: [{ title: gone.b.title, url: gone.b.url }] }]); save(); render(); }));
+};
+
+/* ---------- delete all with confirmation & undo ---------- */
+$('#delAll').onclick = () => {
+  const count = total();
+  if (!count) return toast('No bookmarks to delete');
+  const fCount = data.folders.length;
+  $('#confirmMsg').textContent = `This will remove all ${count} bookmark${count === 1 ? '' : 's'} across ${fCount} folder${fCount === 1 ? '' : 's'}. You can undo this right after.`;
+  $('#confirmDlg').showModal();
+};
+$('#confirmCancel').onclick = () => $('#confirmDlg').close();
+$('#confirmOk').onclick = () => {
+  const backup = structuredClone ? structuredClone(data) : JSON.parse(JSON.stringify(data));
+  const removedCount = total();
+  data.folders = [];
+  active = 'all';
+  $('#q').value = '';
+  save();
+  $('#confirmDlg').close();
+  render();
+  toast(`Deleted all ${removedCount} bookmark${removedCount === 1 ? '' : 's'}`, () => {
+    data = backup;
+    save();
+    render();
+  });
+};
+
+/* ---------- add / edit dialog ---------- */
+function openDlg(id) {
+  editing = id || null;
+  let found; if (id) data.folders.forEach(f => f.items.forEach(b => { if (b.id === id) found = { b, f }; }));
+  $('#dt').textContent = found ? 'Edit bookmark' : 'Add bookmark';
+  $('#f-title').value = found?.b.title || ''; $('#f-url').value = found?.b.url || '';
+  const sel = $('#f-folder');
+  sel.innerHTML = data.folders.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('') + '<option value="__new">＋ New folder…</option>';
+  sel.value = found?.f.id || (data.folders.some(f => f.id === active) ? active : data.folders[0]?.id || '__new');
+  $('#f-new').style.display = sel.value === '__new' ? '' : 'none'; $('#f-new').value = '';
+  $('#dlg').showModal(); $('#f-title').focus();
+}
+$('#add').onclick = () => openDlg();
+$('#f-folder').onchange = e => $('#f-new').style.display = e.target.value === '__new' ? '' : 'none';
+$('#cancel').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') $('#save').click(); });
+$('#save').onclick = () => {
+  let url = $('#f-url').value.trim(), title = $('#f-title').value.trim();
+  if (!url) return toast('Enter a link first');
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch { return toast('That link doesn’t look valid'); }
+  title = title || host(url);
+  let fid = $('#f-folder').value;
+  if (fid === '__new') {
+    const name = $('#f-new').value.trim() || 'Unsorted';
+    let f = data.folders.find(x => x.name === name);
+    if (!f) data.folders.push(f = { id: uid(), name, items: [] });
+    fid = f.id;
+  }
+  if (editing) data.folders.forEach(f => f.items = f.items.filter(b => b.id !== editing));
+  data.folders.find(f => f.id === fid).items.unshift({ id: editing || uid(), title, url });
+  data.folders = data.folders.filter(f => f.items.length);
+  save(); $('#dlg').close(); render(); toast(editing ? 'Bookmark updated' : 'Bookmark added');
+};
+
+/* ---------- import ---------- */
+$('#imp').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const text = await file.text();
+    const folders = file.name.toLowerCase().endsWith('.json') ? fromJSON(text) : fromHTML(text);
+    const added = merge(folders); save(); render();
+    toast(added ? `Imported ${added} new bookmark${added===1?'':'s'}` : 'Nothing new to import');
+  } catch (err) { toast('Couldn’t read that file. Use a Chrome bookmarks .html export.'); }
+};
+function fromJSON(t) { const j = JSON.parse(t); const fs = j.folders || j; return fs.map(f => ({ name: f.name, items: f.items.map(b => ({ title: b.title, url: b.url })) })); }
+function fromHTML(t) {
+  const doc = new DOMParser().parseFromString(t, 'text/html'), map = new Map();
+  doc.querySelectorAll('a[href]').forEach(a => {
+    const url = a.getAttribute('href'); if (!/^(https?|ftp|file|chrome):/i.test(url)) return;
+    const path = []; let el = a.parentElement;
+    while (el) {
+      if (el.tagName === 'DL') { const h = el.parentElement?.querySelector(':scope > h3'); if (h) path.unshift(h.textContent.trim()); }
+      el = el.parentElement;
+    }
+    const name = path.join(' / ') || 'Unsorted';
+    if (!map.has(name)) map.set(name, []);
+    map.get(name).push({ title: a.textContent.trim() || host(url), url });
+  });
+  return [...map].map(([name, items]) => ({ name, items }));
+}
+function merge(folders) {
+  let added = 0;
+  for (const nf of folders) {
+    let f = data.folders.find(x => x.name === nf.name);
+    if (!f) data.folders.push(f = { id: uid(), name: nf.name, items: [] });
+    const seen = new Set(f.items.map(b => b.url));
+    for (const b of nf.items) if (!seen.has(b.url)) { f.items.push({ id: uid(), ...b }); seen.add(b.url); added++; }
+  }
+  data.folders = data.folders.filter(f => f.items.length);
+  return added;
+}
+
+/* ---------- export ---------- */
+function download(name, type, content) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#expH').onclick = () => {
+  if (!total()) return toast('Add some bookmarks first');
+  const now = Math.floor(Date.now() / 1000);
+  let h = `<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n`;
+  for (const f of data.folders) {
+    h += `  <DT><H3 ADD_DATE="${now}">${esc(f.name)}</H3>\n  <DL><p>\n`;
+    for (const b of f.items) h += `    <DT><A HREF="${esc(b.url)}" ADD_DATE="${now}">${esc(b.title)}</A>\n`;
+    h += `  </DL><p>\n`;
+  }
+  download('bookmarks.html', 'text/html', h + '</DL><p>\n'); toast('Exported bookmarks.html');
+};
+$('#expJ').onclick = () => { if (!total()) return toast('Add some bookmarks first'); download('bookmarks.json', 'application/json', JSON.stringify(data, null, 2)); toast('Exported bookmarks.json'); };
+
+
+/* ---------- Milky Way Galaxy & Deep Space Canvas ---------- */
+(function () {
+  const cv = $('#sky'), cx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let raf, W, H, dpr = 1;
+  let mwLayer = null; // Offscreen canvas caching the static Milky Way dust, nebulas & dense micro-stars
+  let stars = [], rocks = [], comets = [], ships = [];
+  let last = 0, nextComet = 2.5, shipTimer = 6;
+
+  // Stellar spectral colors weighted toward violet-white, pure white, and warm golden-yellow (with subtle blue hint)
+  const STAR_PALETTES = [
+    { rgb: '216,180,254', w: 0.32 }, // Soft violet-amethyst (#d8b4fe)
+    { rgb: '255,255,255', w: 0.34 }, // Pure white (#ffffff)
+    { rgb: '253,230,138', w: 0.24 }, // Warm golden-yellow (#fde68a)
+    { rgb: '147,197,253', w: 0.10 }  // Subtle celestial blue (#93c5fd)
+  ];
+  function pickStarColor() {
+    let r = Math.random();
+    for (const p of STAR_PALETTES) { if ((r -= p.w) <= 0) return p.rgb; }
+    return '255,255,255';
+  }
+
+  // Gaussian helper to cluster stars along the diagonal Milky Way plane
+  function gaussian() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  // Build offscreen Milky Way galactic band with purple/violet nebulae, golden core & dark dust rifts
+  function buildMilkyWay() {
+    const off = document.createElement('canvas');
+    off.width = Math.max(1, Math.floor(W * dpr));
+    off.height = Math.max(1, Math.floor(H * dpr));
+    const g = off.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const diag = Math.hypot(W, H);
+    const angle = -Math.atan2(H * 0.72, W); // Diagonal sweep from bottom-left to top-right
+    const bandHalf = Math.min(W, H) * 0.27;
+
+    g.save();
+    g.translate(W * 0.5, H * 0.5);
+    g.rotate(angle);
+
+    // 1. Broad cosmic violet & royal purple stellar halo along the galactic plane
+    const halo = g.createLinearGradient(0, -bandHalf * 1.7, 0, bandHalf * 1.7);
+    halo.addColorStop(0, 'rgba(16, 4, 38, 0)');
+    halo.addColorStop(0.26, 'rgba(124, 58, 237, 0.09)');
+    halo.addColorStop(0.5, 'rgba(168, 85, 247, 0.14)');
+    halo.addColorStop(0.74, 'rgba(109, 40, 217, 0.085)');
+    halo.addColorStop(1, 'rgba(16, 4, 38, 0)');
+    g.fillStyle = halo;
+    g.fillRect(-diag, -bandHalf * 1.7, diag * 2, bandHalf * 3.4);
+
+    // 2. Luminous galactic core bulge (warm golden-yellow & amber starlight nestled in violet haze)
+    const coreX = diag * 0.14;
+    const coreGrad = g.createRadialGradient(coreX, 0, 0, coreX, 0, bandHalf * 1.5);
+    coreGrad.addColorStop(0, 'rgba(253, 230, 138, 0.19)');
+    coreGrad.addColorStop(0.32, 'rgba(251, 191, 36, 0.11)');
+    coreGrad.addColorStop(0.68, 'rgba(168, 85, 247, 0.065)');
+    coreGrad.addColorStop(1, 'rgba(5, 1, 14, 0)');
+    g.fillStyle = coreGrad;
+    g.beginPath();
+    g.ellipse(coreX, 0, bandHalf * 1.75, bandHalf * 0.88, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // 3. Ionized star-forming nebula pockets (rich purple-magenta dominant, warm gold & a touch of deep blue)
+    const pockets = [
+      { x: -diag * 0.26, y: -bandHalf * 0.16, rx: bandHalf * 0.95, ry: bandHalf * 0.45, c: 'rgba(168, 85, 247, 0.12)' },
+      { x: -diag * 0.04, y: bandHalf * 0.2, rx: bandHalf * 0.85, ry: bandHalf * 0.4, c: 'rgba(124, 58, 237, 0.11)' },
+      { x: -diag * 0.14, y: -bandHalf * 0.24, rx: bandHalf * 0.65, ry: bandHalf * 0.3, c: 'rgba(96, 165, 250, 0.05)' },
+      { x: diag * 0.28, y: -bandHalf * 0.12, rx: bandHalf * 0.78, ry: bandHalf * 0.38, c: 'rgba(251, 191, 36, 0.085)' }
+    ];
+    for (const p of pockets) {
+      const pg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.rx);
+      pg.addColorStop(0, p.c);
+      pg.addColorStop(1, 'rgba(5, 1, 14, 0)');
+      g.fillStyle = pg;
+      g.beginPath();
+      g.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // 4. Dense unresolved Milky Way dust stars concentrated along the band
+    const dustCount = Math.min(2600, Math.round((W * H) / 680));
+    for (let i = 0; i < dustCount; i++) {
+      const x = rnd(-diag * 0.65, diag * 0.65);
+      const y = gaussian() * (bandHalf * 0.44);
+      const r = rnd(0.22, 0.92);
+      const alpha = rnd(0.12, 0.62) * Math.exp(-(y * y) / (2 * bandHalf * bandHalf * 0.28));
+      if (alpha < 0.03) continue;
+      g.fillStyle = `rgba(${pickStarColor()},${alpha.toFixed(3)})`;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // 5. Dark interstellar dust rifts (Great Rift lanes bisecting the bright galactic band)
+    g.globalCompositeOperation = 'source-atop';
+    const rifts = [
+      { x: -diag * 0.15, y: -bandHalf * 0.04, rx: diag * 0.34, ry: bandHalf * 0.13, rot: 0.04, a: 0.6 },
+      { x: diag * 0.12, y: bandHalf * 0.05, rx: diag * 0.28, ry: bandHalf * 0.11, rot: -0.05, a: 0.64 },
+      { x: diag * 0.02, y: -bandHalf * 0.09, rx: diag * 0.18, ry: bandHalf * 0.07, rot: 0.08, a: 0.5 }
+    ];
+    for (const rf of rifts) {
+      g.save();
+      g.translate(rf.x, rf.y);
+      g.rotate(rf.rot);
+      const rg = g.createRadialGradient(0, 0, rf.ry * 0.1, 0, 0, rf.rx);
+      rg.addColorStop(0, `rgba(5, 1, 14, ${rf.a})`);
+      rg.addColorStop(0.55, `rgba(5, 1, 14, ${rf.a * 0.65})`);
+      rg.addColorStop(1, 'rgba(5, 1, 14, 0)');
+      g.fillStyle = rg;
+      g.beginPath();
+      g.ellipse(0, 0, rf.rx, rf.ry, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    g.restore();
+    return off;
+  }
+
+  const mkRock = top => {
+    const pts = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2, r = rnd(.65, 1);
+      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    }
+    return { x: rnd(0, W), y: top ? -30 : rnd(0, H), s: rnd(2.2, 6.2), vx: rnd(-4.5, 4.5), vy: rnd(7, 19), a: rnd(0, 6.28), w: rnd(-.45, .45), pts };
+  };
+
+  const mkComet = i => {
+    const dir = Math.random() < .5 ? 1 : -1;
+    return {
+      x: dir > 0 ? rnd(-50, W * .6) : rnd(W * .4, W + 50),
+      y: -60,
+      vx: dir * rnd(16, 28),
+      vy: rnd(26, 44),
+      len: rnd(65, 115),
+      gold: i % 2 === 0
+    };
+  };
+
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth;
+    H = innerHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    mwLayer = buildMilkyWay();
+
+    // Multi-tiered foreground & mid-field twinkling stars
+    const totalStars = Math.round((W * H) / 2300);
+    const angle = -Math.atan2(H * 0.72, W);
+    const cosA = Math.cos(angle), sinA = Math.sin(angle);
+    const bandHalf = Math.min(W, H) * 0.28;
+
+    stars = Array.from({ length: totalStars }, (_, idx) => {
+      // 45% of twinkling stars loosely follow the galactic plane; 55% fill the deep cosmic sky
+      let x, y;
+      if (idx < totalStars * 0.45) {
+        const along = rnd(-Math.hypot(W, H) * 0.55, Math.hypot(W, H) * 0.55);
+        const perp = gaussian() * bandHalf * 0.65;
+        x = W * 0.5 + along * cosA - perp * sinA;
+        y = H * 0.5 + along * sinA + perp * cosA;
+      } else {
+        x = rnd(0, W);
+        y = rnd(0, H);
+      }
+      const bright = Math.random() < 0.085; // ~8.5% prominent beacon stars with diffraction spikes
+      return {
+        x, y,
+        r: bright ? rnd(1.25, 2.0) : rnd(0.35, 1.25),
+        rgb: pickStarColor(),
+        p: rnd(0, 6.283),
+        t: rnd(0.45, 1.5),
+        bright
+      };
+    });
+
+    rocks = Array.from({ length: W < 700 ? 7 : 13 }, () => mkRock(false));
+    if (!comets.length) {
+      comets = [mkComet(0), mkComet(1)].map((c, i) => {
+        c.y = H * (.12 + i * .32);
+        c.x = W * (.25 + i * .42);
+        return c;
+      });
+    }
+    if (still) frame(0);
+  }
+
+  function frame(t) {
+    const dt = Math.min((t - last) / 1000 || 0, .05);
+    last = t;
+    const time = t / 1000;
+
+    cx.clearRect(0, 0, W, H);
+
+    // Draw cached Milky Way galactic band & dust rifts
+    if (mwLayer) cx.drawImage(mwLayer, 0, 0, W, H);
+
+    // Draw multi-tiered twinkling stars + 4-point diffraction spikes on bright stars
+    for (const s of stars) {
+      const pulse = still ? 0.85 : (0.38 + 0.62 * Math.abs(Math.sin(time * s.t + s.p)));
+      cx.fillStyle = `rgba(${s.rgb},${pulse.toFixed(3)})`;
+      cx.beginPath();
+      cx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      cx.fill();
+
+      if (s.bright) {
+        const spike = s.r * (3.2 + pulse * 1.8);
+        cx.strokeStyle = `rgba(${s.rgb},${(pulse * 0.42).toFixed(3)})`;
+        cx.lineWidth = 0.7;
+        cx.beginPath();
+        cx.moveTo(s.x - spike, s.y);
+        cx.lineTo(s.x + spike, s.y);
+        cx.moveTo(s.x, s.y - spike);
+        cx.lineTo(s.x, s.y + spike);
+        cx.stroke();
+      }
+    }
+    // Subtle drifting asteroids rim-lit by violet-purple starlight & warm galactic core gold
+    const purpleRim = '192,132,252', goldRim = '253,230,138', blueRim = '147,197,253';
+    for (const r of rocks) {
+      if (!still) {
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.a += r.w * dt;
+        if (r.y > H + 30 || r.x < -30 || r.x > W + 30) Object.assign(r, mkRock(true));
+      }
+      cx.save();
+      cx.translate(r.x, r.y);
+      cx.rotate(r.a);
+      cx.scale(r.s, r.s);
+      cx.beginPath();
+      r.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y));
+      cx.closePath();
+      cx.fillStyle = '#14082b';
+      cx.fill();
+      const g = cx.createLinearGradient(-1, -1, 1, 1);
+      g.addColorStop(0, `rgba(${purpleRim},.9)`);
+      g.addColorStop(.5, 'rgba(0,0,0,0)');
+      g.addColorStop(1, `rgba(${goldRim},.88)`);
+      cx.strokeStyle = g;
+      cx.lineWidth = .32;
+      cx.stroke();
+      cx.restore();
+    }
+
+    // Shooting stars / comets with tapered luminous tails (predominantly purple-violet & golden-yellow)
+    if (!still) {
+      nextComet -= dt;
+      if (nextComet < 0 && comets.length < 3) {
+        comets.push(mkComet(Math.floor(Math.random() * 2)));
+        nextComet = rnd(6, 12);
+      }
+      comets = comets.filter(c => c.y < H + 220 && c.x > -260 && c.x < W + 260);
+    }
+    for (const c of comets) {
+      if (!still) { c.x += c.vx * dt; c.y += c.vy * dt; }
+      const m = Math.hypot(c.vx, c.vy), ux = c.vx / m, uy = c.vy / m;
+      const tx = c.x - ux * c.len, ty = c.y - uy * c.len;
+      const col = c.gold ? goldRim : purpleRim, alt = c.gold ? purpleRim : blueRim, w = 2.0;
+
+      const g = cx.createLinearGradient(c.x, c.y, tx, ty);
+      g.addColorStop(0, `rgba(${col},.94)`);
+      g.addColorStop(.4, `rgba(${col},.38)`);
+      g.addColorStop(1, `rgba(${alt},0)`);
+      cx.fillStyle = g;
+      cx.beginPath();
+      cx.moveTo(c.x - uy * w, c.y + ux * w);
+      cx.lineTo(tx, ty);
+      cx.lineTo(c.x + uy * w, c.y - ux * w);
+      cx.closePath();
+      cx.fill();
+
+      cx.save();
+      cx.translate(c.x - ux * 2, c.y - uy * 2);
+      cx.rotate(Math.atan2(c.vy, c.vx));
+      const h = cx.createRadialGradient(0, 0, 0, 0, 0, 6.5);
+      h.addColorStop(0, '#fff');
+      h.addColorStop(.32, `rgba(${col},.88)`);
+      h.addColorStop(1, `rgba(${col},0)`);
+      cx.scale(1.6, .85);
+      cx.fillStyle = h;
+      cx.beginPath();
+      cx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      cx.fill();
+      cx.restore();
+    }
+
+    // Occasional distant spacecraft silhouette crossing the void
+    if (!still) {
+      shipTimer -= dt;
+      if (shipTimer < 0 && ships.length < 1) {
+        const d = Math.random() < .5 ? 1 : -1;
+        ships.push({ x: d > 0 ? -30 : W + 30, y: rnd(.14, .78) * H, vx: d * rnd(18, 28), vy: rnd(-2.5, 4), s: rnd(.75, 1.05) });
+        shipTimer = rnd(16, 26);
+      }
+      ships = ships.filter(k => k.x > -60 && k.x < W + 60);
+    }
+    for (const k of ships) {
+      if (!still) { k.x += k.vx * dt; k.y += k.vy * dt; }
+      cx.save();
+      cx.translate(k.x, k.y);
+      cx.rotate(Math.atan2(k.vy, k.vx));
+      cx.scale(k.s, k.s);
+      cx.globalAlpha = .72;
+      const f = cx.createLinearGradient(-6, 0, -20, 0);
+      f.addColorStop(0, 'rgba(251,191,36,.92)');
+      f.addColorStop(.55, 'rgba(192,132,252,.45)');
+      f.addColorStop(1, 'rgba(192,132,252,0)');
+      cx.fillStyle = f;
+      cx.beginPath();
+      cx.moveTo(-6, -1.5);
+      cx.lineTo(-20, 0);
+      cx.lineTo(-6, 1.5);
+      cx.fill();
+
+      cx.fillStyle = '#5b4b8a';
+      for (const m of [-1, 1]) {
+        cx.beginPath();
+        cx.moveTo(1, 2 * m);
+        cx.lineTo(-7, 7.5 * m);
+        cx.lineTo(-8, 2 * m);
+        cx.fill();
+      }
+      cx.fillStyle = '#e9d5ff';
+      cx.beginPath();
+      cx.moveTo(10, 0);
+      cx.quadraticCurveTo(2, -3.5, -7, -2.5);
+      cx.lineTo(-7, 2.5);
+      cx.quadraticCurveTo(2, 3.5, 10, 0);
+      cx.fill();
+
+      cx.fillStyle = '#93c5fd';
+      cx.beginPath();
+      cx.arc(3, 0, 1.2, 0, Math.PI * 2);
+      cx.fill();
+      cx.restore();
+    }
+
+    if (!still && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !still) {
+      cancelAnimationFrame(raf);
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  });
+  size();
+  if (!still) raf = requestAnimationFrame(frame);
+})();
+
+/* ---------- boot ---------- */
+(async function () {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.folders) data = s; } catch {}
+  // First visit in a new browser? Load bookmarks.json from the repo if you committed one.
+  if (!total()) { try { const r = await fetch('bookmarks.json', { cache: 'no-store' }); if (r.ok) { merge(fromJSON(await r.text())); save(); } } catch {} }
+  render();
+})();
+</script>
+</body>
+</html>
