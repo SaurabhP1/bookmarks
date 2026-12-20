@@ -79,6 +79,8 @@ input,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid va
 select option{color:#111}
 input:focus,select:focus{outline:none;border-color:var(--a)}
 .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+code{font-size:12.5px;padding:1px 6px;border-radius:6px;background:var(--panel2);word-break:break-all}
+.hint{font-size:13.5px;color:var(--mute);line-height:1.55}
 #toast{position:fixed;left:50%;bottom:26px;translate:-50% 30px;opacity:0;padding:12px 18px;border-radius:14px;background:var(--panel2);border:1px solid var(--a);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:.35s;pointer-events:none;z-index:9}
 #toast.show{opacity:1;translate:-50% 0;pointer-events:auto}
 #toast button{margin-left:12px;padding:3px 11px;border-radius:9px;border:1px solid var(--a);background:none;font:inherit;font-weight:600;color:var(--a)}
@@ -100,6 +102,7 @@ input:focus,select:focus{outline:none;border-color:var(--a)}
       <button class="btn" id="imp">⬇ Import</button>
       <button class="btn" id="expH">⬆ Export HTML</button>
       <button class="btn" id="expJ">⬆ JSON</button>
+      <button class="btn" id="sync">☁ Drive sync</button>
     </div>
   </header>
   <div class="layout">
@@ -117,9 +120,16 @@ input:focus,select:focus{outline:none;border-color:var(--a)}
   <input id="f-new" placeholder="New folder name" style="display:none;margin-top:8px">
   <div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Save bookmark</button></div>
 </dialog>
+<dialog id="cdlg">
+  <h2>Sync with Google Drive</h2>
+  <p class="hint">Your bookmarks are kept in a private app-data area of your own Drive that only this site can open. Paste the OAuth Client ID from Google Cloud Console (Credentials → OAuth client ID → Web application) and add this address as an <b>Authorized JavaScript origin</b>: <code id="orig"></code></p>
+  <label for="cid">Client ID</label><input id="cid" placeholder="1234567890-abc….apps.googleusercontent.com" autocomplete="off">
+  <div class="row"><button class="btn" id="cdis">Disconnect</button><button class="btn" id="ccancel">Cancel</button><button class="btn pri" id="csave">Save &amp; connect</button></div>
+</dialog>
 <input type="file" id="file" accept=".html,.htm,.json" hidden>
 <div id="toast" role="status"></div>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const KEY = 'bookmarks-hub-v1';
 let data = { folders: [] };          // [{id,name,items:[{id,title,url}]}]
@@ -128,7 +138,7 @@ const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('Could not save in this browser'); } }
+function save(keep) { if (!keep) data.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('Could not save in this browser'); } if (!keep && localStorage.getItem('bm-sync')) { clearTimeout(save.t); save.t = setTimeout(() => push().catch(() => setSt('☁ Sign in to sync')), 1500); } }
 function toast(m, undo) {
   const t = $('#toast'); t.textContent = m;
   if (undo) { const u = document.createElement('button'); u.textContent = 'Undo'; u.onclick = () => { undo(); t.classList.remove('show'); }; t.append(u); }
@@ -377,6 +387,68 @@ $('#expJ').onclick = () => { if (!total()) return toast('Add some bookmarks firs
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !still) { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); } });
   size(); requestAnimationFrame(frame);
 })();
+
+/* ---------- Google Drive sync (private appDataFolder) ---------- */
+let tok = null, tokExp = 0, fileId = null, busy = false;
+const setSt = t => $('#sync').textContent = t;
+const gf = (u, o = {}) => fetch(u, { ...o, headers: { Authorization: 'Bearer ' + tok, ...(o.headers || {}) } }).then(r => { if (!r.ok) throw new Error('Drive error ' + r.status); return r; });
+function auth(prompt) {
+  return new Promise((res, rej) => {
+    const cid = localStorage.getItem('bm-cid');
+    if (!cid || !window.google?.accounts) return rej(new Error('Google sign-in not ready'));
+    google.accounts.oauth2.initTokenClient({
+      client_id: cid, scope: 'https://www.googleapis.com/auth/drive.appdata',
+      callback: r => { if (r.error) return rej(new Error(r.error)); tok = r.access_token; tokExp = Date.now() + (r.expires_in - 60) * 1000; res(); },
+      error_callback: e => rej(new Error(e.type || 'sign-in cancelled'))
+    }).requestAccessToken({ prompt });
+  });
+}
+async function findFile() {
+  if (fileId) return fileId;
+  const r = await (await gf('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q=' + encodeURIComponent("name='bookmarks.json'"))).json();
+  return fileId = r.files[0]?.id || null;
+}
+async function push() {
+  if (!tok || Date.now() > tokExp) throw new Error('signed out');
+  const id = await findFile(), json = JSON.stringify(data);
+  if (id) await gf(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: json });
+  else {
+    const b = 'bmsync', body = `--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name: 'bookmarks.json', parents: ['appDataFolder'] })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${b}--`;
+    fileId = (await (await gf('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body })).json()).id;
+  }
+  setSt('☁ Synced ✓');
+}
+async function sync(quiet) {
+  if (busy) return; busy = true; setSt('☁ Syncing…');
+  try {
+    const id = await findFile();
+    if (!id) await push();
+    else {
+      const r = await (await gf(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).json(), first = !localStorage.getItem('bm-sync');
+      if (first && total() && r.folders?.length) { merge(fromJSON(JSON.stringify(r))); save(); await push(); }
+      else if ((r.updated || 0) > (data.updated || 0)) { data = { folders: r.folders || [], updated: r.updated }; save(true); render(); setSt('☁ Synced ✓'); }
+      else if ((data.updated || 0) > (r.updated || 0)) await push();
+      else setSt('☁ Synced ✓');
+    }
+    localStorage.setItem('bm-sync', '1'); render();
+    if (!quiet) toast('Synced with Google Drive');
+  } catch (e) { setSt('☁ Sign in to sync'); if (!quiet) toast('Sync failed: ' + e.message); }
+  finally { busy = false; }
+}
+async function connect(quiet) {
+  if (!localStorage.getItem('bm-cid')) { $('#cid').value = ''; $('#orig').textContent = location.origin; return $('#cdlg').showModal(); }
+  try { if (!tok || Date.now() > tokExp) await auth(localStorage.getItem('bm-sync') ? '' : 'consent'); await sync(quiet); }
+  catch (e) { setSt('☁ Sign in to sync'); if (!quiet) toast('Sign-in failed: ' + e.message); }
+}
+$('#sync').onclick = () => connect(false);
+$('#ccancel').onclick = () => $('#cdlg').close();
+$('#csave').onclick = () => { const v = $('#cid').value.trim(); if (!v) return toast('Paste your Client ID first'); localStorage.setItem('bm-cid', v); $('#cdlg').close(); connect(false); };
+$('#cdis').onclick = () => { ['bm-cid', 'bm-sync'].forEach(k => localStorage.removeItem(k)); tok = null; setSt('☁ Drive sync'); $('#cdlg').close(); toast('Drive sync disconnected'); };
+if (localStorage.getItem('bm-sync')) {
+  setSt('☁ Sync now');
+  addEventListener('click', () => { if (!tok) connect(true); }, { once: true });   // first tap re-authorises silently
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && tok && Date.now() < tokExp) sync(true); });
+}
 
 /* ---------- boot ---------- */
 (async function () {
